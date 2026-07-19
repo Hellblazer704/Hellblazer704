@@ -1,0 +1,89 @@
+<div align="center">
+
+<a href="https://github.com/Hellblazer704">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=26&duration=3000&pause=800&color=7AA2F7&center=true&vCenter=true&width=700&lines=Hi%2C+I'm+Srisailesh+%F0%9F%91%8B;Engineer+%26+researcher;Machine+learning+%C2%B7+markets+%C2%B7+systems;I+build+things+%E2%80%94+then+try+to+break+them." alt="typing banner" />
+</a>
+
+<br/>
+
+`machine learning`&nbsp;·&nbsp;`quantitative finance`&nbsp;·&nbsp;`low-level systems`
+
+![Profile views](https://komarev.com/ghpvc/?username=Hellblazer704&color=7aa2f7&style=flat-square&label=profile+views)
+[![Follow](https://img.shields.io/github/followers/Hellblazer704?label=Follow&style=flat-square&color=7aa2f7)](https://github.com/Hellblazer704)
+
+</div>
+
+---
+
+```python
+class Srisailesh:
+    def __init__(self):
+        self.role      = "Engineer & researcher"
+        self.works_on  = ["machine learning", "quantitative finance", "systems"]
+        self.languages = ["Python", "C++", "JavaScript"]
+        self.principle = "build it, then try to break it before reality does"
+
+    def what_i_care_about(self):
+        return "code that's fast, results that are honest, and ideas that survive testing"
+```
+
+### 🧠 What I work on
+
+- 🤖 **Machine learning & AI** — reinforcement learning, neuro-symbolic reasoning, applied ML on messy real-world data
+- 📈 **Quantitative finance** — market microstructure, execution, and systematic strategies
+- ⚙️ **Systems & software** — low-latency C++, simulation engines, and full-stack apps
+
+### 🚀 Featured projects
+
+<div align="center">
+
+<a href="https://github.com/Hellblazer704/execlab">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Hellblazer704&repo=execlab&hide_border=true&theme=tokyonight" alt="execlab" />
+</a>
+<a href="https://github.com/Hellblazer704/nanolob">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Hellblazer704&repo=nanolob&hide_border=true&theme=tokyonight" alt="nanolob" />
+</a>
+
+</div>
+
+| Project | Domain | What it is |
+|---|---|---|
+| 🎯 [**execlab**](https://github.com/Hellblazer704/execlab) | Quant / RL | Optimal-execution research lab — L2 replay simulator, TWAP / VWAP / Almgren–Chriss, and a **PPO agent from scratch**, with honest, ablation-tested findings |
+| ⚡ [**nanolob**](https://github.com/Hellblazer704/nanolob) | Systems / C++ | Low-latency **C++20** limit order book & matching engine with Binance L2 replay and a market-making simulator |
+| 🧩 [**Neuro-Symbolic RCA**](https://github.com/Hellblazer704/-Hybrid-Neuro-Symbolic-Approach-to-Root-Cause-Identification-in-Customer-Service-Interactions) | ML / NLP | Hybrid neuro-symbolic approach to root-cause identification in customer-service conversations |
+| 🧭 [**ADAPT**](https://github.com/Hellblazer704/ADAPT_index_framework) | Quant | Regime-aware portfolio framework for Indian equities — market classification, multi-sleeve allocation, factor optimization vs NIFTY 50 TRI |
+| 💳 [**Riskon**](https://github.com/Hellblazer704/Riskon) | Fintech / ML | Dynamic credit-scoring algorithm |
+
+> 💡 **Start here →** [**execlab**](https://github.com/Hellblazer704/execlab)'s README walks through how a promising ML result turned out to be an *artifact* — and how a fair baseline exposed it. That mindset (breaking my own results before trusting them) is what I bring to everything.
+
+### 🛠️ Tech I reach for
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![C++](https://img.shields.io/badge/C%2B%2B20-00599C?style=flat-square&logo=cplusplus&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
+
+### 📊 A little about the code I ship
+
+<div align="center">
+
+![Stats](https://github-readme-stats.vercel.app/api?username=Hellblazer704&show_icons=true&hide_border=true&count_private=true&include_all_commits=true&theme=tokyonight)
+![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=Hellblazer704&layout=compact&hide_border=true&langs_count=8&theme=tokyonight)
+
+</div>
+
+---
+
+<div align="center">
+
+⚡ *"Build it, measure it, and try to break it — the market (and reality) will if you don't."*
+
+<!-- Optional — drop your links in when ready:
+📫  <a href="https://www.linkedin.com/in/your-handle">LinkedIn</a> · <a href="mailto:you@example.com">Email</a>
+-->
+
+</div>
