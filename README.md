@@ -32,12 +32,16 @@ class Srisailesh:
 - 🤖 **Machine learning & AI** — reinforcement learning, neuro-symbolic reasoning, applied ML on messy real-world data
 - 🏗️ **AI infrastructure** — inference systems: paged KV-caches, continuous batching, and serving stacks built from scratch
 - 📈 **Quantitative finance** — market microstructure, execution, and systematic strategies
+- 🗳️ **Distributed systems** — Raft consensus from scratch, linearizability checking, and Jepsen-style fault injection
 - ⚙️ **Systems & software** — low-latency C++, simulation engines, and full-stack apps
 
 ### 🚀 Featured projects
 
 <div align="center">
 
+<a href="https://github.com/Hellblazer704/raftkv">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Hellblazer704&repo=raftkv&hide_border=true&theme=tokyonight" alt="raftkv" />
+</a>
 <a href="https://github.com/Hellblazer704/tinyserve">
   <img src="https://github-readme-stats.vercel.app/api/pin/?username=Hellblazer704&repo=tinyserve&hide_border=true&theme=tokyonight" alt="tinyserve" />
 </a>
@@ -52,6 +56,7 @@ class Srisailesh:
 
 | Project | Domain | What it is |
 |---|---|---|
+| 🗳️ [**raftkv**](https://github.com/Hellblazer704/raftkv) | Distributed systems / Go | A **distributed, linearizable KV store on a from-scratch Raft** (no consensus libraries): fsync WAL, lease reads, exactly-once client sessions, and **dynamic sharding with live migration** — verified by a **from-scratch linearizability checker** that CI runs against **1000 randomized fault schedules per push**. Found-and-fixed bugs written up with root causes in `BUGS.md`. |
 | 🤖 [**tinyserve**](https://github.com/Hellblazer704/tinyserve) | AI infra / Systems | A **from-scratch LLM inference server** (vLLM-lite): manual Qwen2 forward pass over a **paged KV-cache**, **continuous batching** with preemption, an OpenAI-compatible streaming API, and **speculative decoding** with exact verification. Measured **6.7× lower p99 TTFT** than static batching under Poisson load. |
 | 🎯 [**execlab**](https://github.com/Hellblazer704/execlab) | Quant / RL | Optimal-execution research lab — L2 replay simulator, TWAP / VWAP / Almgren–Chriss, and a **PPO agent from scratch**, with honest, ablation-tested findings |
 | ⚡ [**nanolob**](https://github.com/Hellblazer704/nanolob) | Systems / C++ | Low-latency **C++20** limit order book & matching engine with Binance L2 replay and a market-making simulator |
@@ -59,7 +64,9 @@ class Srisailesh:
 | 🧭 [**ADAPT**](https://github.com/Hellblazer704/ADAPT_index_framework) | Quant | Regime-aware portfolio framework for Indian equities — market classification, multi-sleeve allocation, factor optimization vs NIFTY 50 TRI |
 | 💳 [**Riskon**](https://github.com/Hellblazer704/Riskon) | Fintech / ML | Dynamic credit-scoring algorithm |
 
-> ⚡ **New — [tinyserve](https://github.com/Hellblazer704/tinyserve):** the inference-serving machinery behind systems like vLLM, implemented by hand — forward pass, paged memory manager, continuous-batching scheduler, and speculative decoding — with the static-vs-continuous batching benchmark documented end-to-end.
+> 🗳️ **New — [raftkv](https://github.com/Hellblazer704/raftkv):** a distributed, linearizable key–value store built on a from-scratch Raft implementation — fsync WAL, lease reads, exactly-once sessions, and dynamic sharding with live migration — all verified by a from-scratch linearizability checker running **1000 randomized fault schedules on every CI push**. The bugs it caught (including two only CI found) are written up with root causes in `BUGS.md`.
+>
+> ⚡ **Also — [tinyserve](https://github.com/Hellblazer704/tinyserve):** the inference-serving machinery behind systems like vLLM, implemented by hand — forward pass, paged memory manager, continuous-batching scheduler, and speculative decoding — with the static-vs-continuous batching benchmark documented end-to-end.
 >
 > 💡 **Also start here →** [**execlab**](https://github.com/Hellblazer704/execlab)'s README walks through how a promising ML result turned out to be an *artifact* — and how a fair baseline exposed it. That mindset (breaking my own results before trusting them) is what I bring to everything.
 
