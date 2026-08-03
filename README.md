@@ -51,6 +51,9 @@ class Srisailesh:
 <a href="https://github.com/Hellblazer704/nanolob">
   <img src="https://github-readme-stats.vercel.app/api/pin/?username=Hellblazer704&repo=nanolob&hide_border=true&theme=tokyonight" alt="nanolob" />
 </a>
+<a href="https://github.com/Hellblazer704/pitwall">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Hellblazer704&repo=pitwall&hide_border=true&theme=tokyonight" alt="pitwall" />
+</a>
 
 </div>
 
@@ -60,6 +63,7 @@ class Srisailesh:
 | 🤖 [**tinyserve**](https://github.com/Hellblazer704/tinyserve) | AI infra / Systems | A **from-scratch LLM inference server** (vLLM-lite): manual Qwen2 forward pass over a **paged KV-cache**, **continuous batching** with preemption, an OpenAI-compatible streaming API, and **speculative decoding** with exact verification. Measured **6.7× lower p99 TTFT** than static batching under Poisson load. |
 | 🎯 [**execlab**](https://github.com/Hellblazer704/execlab) | Quant / RL | Optimal-execution research lab — L2 replay simulator, TWAP / VWAP / Almgren–Chriss, and a **PPO agent from scratch**, with honest, ablation-tested findings |
 | ⚡ [**nanolob**](https://github.com/Hellblazer704/nanolob) | Systems / C++ | Low-latency **C++20** limit order book & matching engine with Binance L2 replay and a market-making simulator |
+| 🏎️ [**pitwall**](https://github.com/Hellblazer704/pitwall) | Bayesian ML / Simulation | **F1 race-strategy Monte Carlo optimizer.** A hierarchical Bayesian tyre-degradation model that **separates fuel burn from tyre wear** — perfectly collinear within a stint — using a hand-rolled Gibbs sampler, feeding an **ensemble-vectorized** lap-by-lap race simulator and a reactive safety-car policy. Backtested on a **held-out season**: 2.47 places MAE, Brier 0.120 vs 0.250 climatology. The ablation **contradicted my own hypothesis** and is written up that way. |
 | 🧩 [**Neuro-Symbolic RCA**](https://github.com/Hellblazer704/-Hybrid-Neuro-Symbolic-Approach-to-Root-Cause-Identification-in-Customer-Service-Interactions) | ML / NLP | Hybrid neuro-symbolic approach to root-cause identification in customer-service conversations |
 | 🧭 [**ADAPT**](https://github.com/Hellblazer704/ADAPT_index_framework) | Quant | Regime-aware portfolio framework for Indian equities — market classification, multi-sleeve allocation, factor optimization vs NIFTY 50 TRI |
 | 💳 [**Riskon**](https://github.com/Hellblazer704/Riskon) | Fintech / ML | Dynamic credit-scoring algorithm |
