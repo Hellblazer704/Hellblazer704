@@ -15,8 +15,8 @@ from theme import SANS, T, image, panel, plate, rect, svg, text
 
 SESSION = [
     ("batchleak hf uw-madison/yoso-4096", "batchleak: YOSO attention in Transformers 5.27.1 ignores padding"),
-    ("lock-whatif report", "lock-whatif: 9.9% mean error predicting three LevelDB speedups"),
-    ("fasterif rank examples/shop.json.gz", "fasterif: 6.0% mean p99 error on synthetic services, high load"),
+    ("lock-whatif report", "lock-whatif: 5.0% mean error across 90 random programs"),
+    ("fasterif rank examples/shop.json.gz", "fasterif: 5.9% mean p99 error for a busy synthetic service"),
     ("python -m tinyserve.bench.sweep_pareto --rates 8", "tinyserve: p99 time to first token 3.10 s -> 0.46 s"),
 ]
 
@@ -167,8 +167,8 @@ def tinyserve(t):
 
 
 def fasterif(t):
-    art = two_bars(t, [("p99 error, ignoring queues", 22.1, "22.1%", "live"), ("p99 error, fasterif", 6.0, "6.0%", "lead")],
-                   "mean of 8 changes, synthetic work, high load")
+    art = two_bars(t, [("p99 error, ignoring queues", 49.5, "49.5%", "live"), ("p99 error, fasterif", 5.9, "5.9%", "lead")],
+                   "busy synthetic service; others no better")
     return card(t, "fasterif", "Go", ["Predicts p50 and p99 if one service were", "faster, from traces you already have"], art,
                 GROW + ".g{animation:g 1.4s ease-out}")
 
@@ -220,37 +220,28 @@ def batchleak(t):
 
 
 def lock_whatif(t):
-    # LevelDB, 16 cache shards instead of 1: every case in the README's table.
-    art = []
-    for i, (threads, predicted, measured) in enumerate([(2, 1.33, 1.73), (4, 1.63, 1.53), (8, 1.55, 1.55)]):
-        y = 112 + i * 28
-        art.append(text(24, y + 15, f"{threads} threads", t["text"], 13))
-        for k, (value, colour) in enumerate([(predicted, "lead"), (measured, "live")]):
-            art += [rect(108, y + k * 11, value * 120, 9, t[colour], extra=f'class="g" style="animation-delay:{i * .25 + k * .1:.2f}s"'),
-                    text(114 + value * 120, y + 9 + k * 11, f"{value:.2f}x", t[colour], 12, weight=700)]
-    art += [text(24, 206, "predicted", t["lead"], 13, weight=700), text(108, 206, "measured", t["live"], 13, weight=700),
-            text(24, 224, "LevelDB, 16 cache shards, 4-core VM", t["dim"], 13)]
-    css = "@keyframes g{0%{transform:scaleX(0)}}.g{transform-box:fill-box;transform-origin:left;animation:g 1.2s ease-out both}"
-    return card(t, "lock-whatif", "C++20", ["Predicts how much faster a program gets", "if you fix one lock, before you fix it"], art, css)
+    art = two_bars(t, [("error, estimate on paper", 14.8, "14.8%", "bad"), ("error, lock-whatif", 5.0, "5.0%", "lead")],
+                   "mean of 90 random programs, worst was 34.9%")
+    return card(t, "lock-whatif", "C++20", ["Predicts how much faster a program gets", "if you fix one lock, before you fix it"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
 
 
 def need_vector_index(t):
-    # Its answer in each GloVe check from the README; False marks the wrong one.
-    checks = [("300k rows", [("no", True), ("yes", True), ("yes", True)]),
-              ("300k, filtered", [("no", True), ("no", True), ("no", True)]),
-              ("100k rows", [("no", True), ("yes", False), ("no", True)])]
+    # Its answers in the README's repeat run. None means "too close to call".
+    checks = [("DBpedia text", ["no", None, None]), ("with filters", ["no", None, None]),
+              ("GloVe, 100k", ["no", "no", None]), ("GloVe, 300k", ["no", None, None])]
     art = []
     for i, (label, answers) in enumerate(checks):
-        y = 108 + i * 34
-        art.append(text(24, y + 19, label, t["text"], 13))
-        for k, (answer, right) in enumerate(answers):
-            x, colour = 146 + k * 78, t["live"] if right else t["bad"]
-            art += [plate(x, y, 70, 27, t["soft"] if right else t["panel"], colour, 7,
-                          "" if right else 'stroke-dasharray="4 3" class="miss"'),
-                    text(x + 35, y + 18, answer if right else f"{answer}: wrong", t["text"] if right else colour,
-                         14 if right else 11, "middle", 700)]
-    art.append(text(24, 226, "right in 8 of 9 checks, 3 runs on GloVe", t["dim"], 13))
-    css = "@keyframes m{50%{opacity:.35}}.miss{animation:m 2.4s ease-in-out infinite}"
+        y = 104 + i * 26
+        art.append(text(24, y + 15, label, t["text"], 13))
+        for k, answer in enumerate(answers):
+            x = 136 + k * 80
+            art += [plate(x, y, 74, 21, t["soft"] if answer else t["panel"], t["live"] if answer else t["dim"], 6,
+                          "" if answer else 'stroke-dasharray="4 3" class="close"'),
+                    text(x + 37, y + 15, answer or "too close", t["text"] if answer else t["dim"], 13 if answer else 11,
+                         "middle", 700)]
+    art.append(text(24, 226, "12 checks: 5 right, 0 wrong, 7 too close", t["dim"], 13))
+    css = "@keyframes m{50%{opacity:.5}}.close{animation:m 3s ease-in-out infinite}"
     return card(t, "need-vector-index", "Python", ["Do your embeddings need an index at all?", "Measures your own data and answers"], art, css)
 
 
