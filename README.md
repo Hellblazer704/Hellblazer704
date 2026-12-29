@@ -40,6 +40,7 @@ The full-size version is [raftkv](https://github.com/Hellblazer704/raftkv), whic
 <a href="https://github.com/Hellblazer704/fasterif"><img src="assets/fasterif.svg" alt="fasterif: predicts latency if one service were faster, from OpenTelemetry or Jaeger traces" width="276"></a>
 <a href="https://github.com/Hellblazer704/need-vector-index"><img src="assets/need-vector-index.svg" alt="need-vector-index: tells you whether your embeddings need a vector index at all" width="276"></a>
 <a href="https://github.com/Hellblazer704/pool-rightsize"><img src="assets/pool-rightsize.svg" alt="pool-rightsize: predicts how many database connections a Java app needs" width="276"></a>
+<a href="https://github.com/Hellblazer704/redis-rightsize"><img src="assets/redis-rightsize.svg" alt="redis-rightsize: predicts a Redis cache&#x27;s hit rate at every memory size" width="276"></a>
 <a href="https://github.com/Hellblazer704/raftkv"><img src="assets/raftkv.svg" alt="raftkv: a linearizable key-value store in Go" width="276"></a>
 <a href="https://github.com/Hellblazer704/nanolob"><img src="assets/nanolob.svg" alt="nanolob: a C++20 matching engine" width="276"></a>
 <a href="https://github.com/Hellblazer704/tinyserve"><img src="assets/tinyserve.svg" alt="tinyserve: an LLM inference server" width="276"></a>

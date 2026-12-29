@@ -6,6 +6,7 @@ is copied from the README or benchmark report of the project it describes.
 
 from __future__ import annotations
 
+import math
 import random
 import re
 
@@ -260,6 +261,25 @@ def pool_rightsize(t):
                 GROW + ".g{animation:g 1.4s ease-out}")
 
 
+def redis_rightsize(t):
+    # Predicted allkeys-lru hit rate at each memory size, from the README's example.
+    curve = [(2.6, 48.10), (3.2, 51.79), (4.1, 55.20), (5.4, 58.39), (7.3, 61.02), (9.9, 63.69), (13.7, 66.17),
+             (19.2, 68.70), (27.0, 71.17), (38.2, 73.40), (54.3, 74.69), (77.4, 75.11)]
+    at = [(30 + 330 * math.log(mb / 2.6) / math.log(77.4 / 2.6), 198 - (hit - 48.1) * 2.9) for mb, hit in curve]
+    line = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in at)
+    x, y = at[10]
+    art = [f'<path d="M24 204H372" stroke="{t["line"]}" stroke-width="2"/>',
+           f'<path d="{line}" fill="none" stroke="{t["live"]}" stroke-width="3" pathLength="100" class="c" filter="url(#glow)"/>',
+           f'<path d="M{x:.1f} {y:.1f}V204" stroke="{t["lead"]}" stroke-width="2" stroke-dasharray="4 4"/>',
+           f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{t["lead"]}" class="p"/>',
+           text(x - 12, 188, "54 MB is enough", t["lead"], 14, "end", 700),
+           text(24, 176, "48%", t["text"], 13), text(x - 14, 116, "75% hit rate", t["text"], 13, "end"),
+           text(24, 224, "0.22-point mean error, 124 server checks", t["dim"], 13)]
+    css = ("@keyframes c{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}.c{stroke-dasharray:100;animation:c 6s -2s ease-out infinite}"
+           "@keyframes p{50%{opacity:.4}}.p{animation:p 2s ease-in-out infinite}")
+    return card(t, "redis-rightsize", "Go", ["Predicts your Redis hit rate at every", "memory size from a minute of traffic"], art, css)
+
+
 def slug(draw):
     return draw.__name__.replace("_", "-")
 
@@ -272,6 +292,7 @@ PROJECTS = [
     (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
     (need_vector_index, "tells you whether your embeddings need a vector index at all"),
     (pool_rightsize, "predicts how many database connections a Java app needs"),
+    (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
     (raftkv, "a linearizable key-value store in Go"),
     (nanolob, "a C++20 matching engine"),
     (tinyserve, "an LLM inference server"),
