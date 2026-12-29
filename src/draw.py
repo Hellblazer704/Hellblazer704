@@ -123,7 +123,7 @@ def write_buttons() -> None:
 def _button(name: str, title: str, alt: str) -> str:
     body = "Press the green button below without changing the title. The cluster on the profile updates in about a minute."
     url = f"https://github.com/{REPO}/issues/new?title={quote(title, safe='')}&amp;body={quote(body, safe='')}"
-    return f'<a href="{url}">{picture(name, alt, 130)}</a>'
+    return f'<a href="{url}">{picture(name, alt, 108)}</a>'
 
 
 def readme_section(c: raft.Cluster) -> str:
