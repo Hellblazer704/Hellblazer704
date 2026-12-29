@@ -34,12 +34,14 @@ The full-size version is [raftkv](https://github.com/Hellblazer704/raftkv), whic
 
 <h2><img src="assets/heading-projects.svg" alt="Projects" width="100%"></h2>
 
+<!-- projects:start -->
+<a href="https://github.com/Hellblazer704/batchleak"><img src="assets/batchleak.svg" alt="batchleak: finds the PyTorch line that makes a model&#x27;s answer depend on its padding or batch" width="276"></a>
 <a href="https://github.com/Hellblazer704/raftkv"><img src="assets/raftkv.svg" alt="raftkv: a linearizable key-value store in Go" width="276"></a>
 <a href="https://github.com/Hellblazer704/nanolob"><img src="assets/nanolob.svg" alt="nanolob: a C++20 matching engine" width="276"></a>
 <a href="https://github.com/Hellblazer704/tinyserve"><img src="assets/tinyserve.svg" alt="tinyserve: an LLM inference server" width="276"></a>
 <a href="https://github.com/Hellblazer704/execlab"><img src="assets/execlab.svg" alt="execlab: a trade execution research lab" width="276"></a>
 <a href="https://github.com/Hellblazer704/pitwall"><img src="assets/pitwall.svg" alt="pitwall: a Formula 1 strategy optimizer" width="276"></a>
-<a href="https://srisailesh.vercel.app/"><img src="assets/website.svg" alt="Website: srisailesh.vercel.app" width="276"></a>
+<!-- projects:end -->
 
 <h2><img src="assets/heading-bugs.svg" alt="Bugs worth reading about" width="100%"></h2>
 

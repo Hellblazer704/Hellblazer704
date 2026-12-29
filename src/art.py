@@ -1,4 +1,4 @@
-"""Draw the static artwork: the banner, project cards and buttons.
+"""Draw the static artwork (banner, project cards, buttons) and the project grid.
 
 Run `python src/art.py` after changing a project's numbers. Every figure here
 is copied from the README or benchmark report of the project it describes.
@@ -6,17 +6,17 @@ is copied from the README or benchmark report of the project it describes.
 
 from __future__ import annotations
 
-import math
 import random
+import re
 
-from draw import ASSETS, write_buttons
-from theme import SANS, T, panel, plate, rect, svg, text
+from draw import ASSETS, ROOT, write_buttons
+from theme import SANS, T, image, panel, plate, rect, svg, text
 
 SESSION = [
+    ("batchleak hf uw-madison/yoso-4096", "batchleak: YOSO attention in Transformers 5.27.1 ignores padding"),
     ("go test ./chaos -run TestRandomFaultSchedules", "raftkv: 1,000 fault schedules per push, checked for linearizability"),
     ("./build/bench/nanolob_bench", "nanolob: 33 ns median order add, no heap allocation while matching"),
     ("python -m tinyserve.bench.sweep_pareto --rates 8", "tinyserve: p99 time to first token 3.10 s -> 0.46 s"),
-    ("pitwall backtest --seasons 2025", "pitwall: 2.47 places mean error on a season it never saw"),
 ]
 
 
@@ -110,7 +110,7 @@ def heading(label, colour):
 
 HEADINGS = [("cluster", "Make this cluster lose a write", "bad"), ("projects", "Projects", "lead"),
             ("bugs", "Bugs worth reading about", "live")]
-ACCENT = dict(raftkv="live", nanolob="bad", tinyserve="lead", execlab="live", pitwall="bad", website="lead")
+ACCENT = dict(batchleak="lead", raftkv="live", nanolob="bad", tinyserve="lead", execlab="live", pitwall="bad")
 
 
 def card(t, name, lang, line, art, css=""):
@@ -186,21 +186,56 @@ def pitwall(t):
     return card(t, "pitwall", "Python", ["F1 strategy optimizer that separates", "tyre wear from fuel burn"], art)
 
 
-def website(t):
-    wave = "M22 160" + "".join(f"L{x} {160 - 34 * math.sin((x - 22) / 26) * math.sin((x - 22) / 113):.1f}" for x in range(26, 380, 4))
-    art = [f'<path d="{wave}" fill="none" stroke="{t["lead"]}" stroke-width="3" stroke-linejoin="round" filter="url(#glow)" class="w" pathLength="100"/>',
-           text(22, 222, "srisailesh.vercel.app", t["text"], 16, weight=700)]
-    css = "@keyframes w{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}.w{stroke-dasharray:100;animation:w 5s -1.5s ease-in-out infinite}"
-    return card(t, "website", "2026", ["Everything else: research, hackathons,", "and how to get in touch"], art, css)
+def batchleak(t):
+    art = []
+    for i in range(8):
+        pad = i > 4
+        x, colour = 24 + i * 44, t["bad"] if pad else t["live"]
+        art.append(plate(x, 128, 38, 30, t["panel"] if pad else t["soft"], colour, 7,
+                         'stroke-dasharray="4 3"' if pad else 'class="hit"' if i == 2 else ""))
+        art.append(text(x + 19, 148, "pad" if pad else f"x{i + 1}", colour if pad else t["text"], 13, "middle", 600))
+    leak = "M307 126C290 100 160 100 131 122"
+    art += [f'<path d="{leak}" fill="none" stroke="{t["bad"]}" stroke-width="2" stroke-dasharray="6 5" class="leak"/>',
+            f'<path d="M126 114L130 124L139 118" fill="none" stroke="{t["bad"]}" stroke-width="2"/>',
+            plate(24, 174, 346, 28, t["lead"], "none", 8),
+            text(36, 193, "enters at modeling_yoso.py:111", t["ink"], 15, weight=700),
+            text(24, 224, "6 of 20 trained checkpoints let padding in", t["dim"], 13)]
+    css = ("@keyframes leak{to{stroke-dashoffset:-22}}.leak{animation:leak 1s linear infinite}"
+           "@keyframes hit{50%{fill:#ff2e74}}.hit{animation:hit 2s ease-in-out infinite}")
+    return card(t, "batchleak", "Python", ["Finds the line of PyTorch code that lets", "padding or batch neighbours leak in"], art, css)
+
+
+# The project grid, in page order. A new project needs a drawing function above,
+# an accent colour, and a line here.
+PROJECTS = [
+    (batchleak, "finds the PyTorch line that makes a model's answer depend on its padding or batch"),
+    (raftkv, "a linearizable key-value store in Go"),
+    (nanolob, "a C++20 matching engine"),
+    (tinyserve, "an LLM inference server"),
+    (execlab, "a trade execution research lab"),
+    (pitwall, "a Formula 1 strategy optimizer"),
+]
+START, END = "<!-- projects:start -->", "<!-- projects:end -->"
+
+
+def grid():
+    cards = [f'<a href="https://github.com/Hellblazer704/{draw.__name__}">'
+             f'{image(draw.__name__, f"{draw.__name__}: {about}", 276)}</a>' for draw, about in PROJECTS]
+    return "\n".join([START, *cards, END])
 
 
 def main():
     ASSETS.mkdir(exist_ok=True)
     write_buttons()
-    for draw in (hero, raftkv, nanolob, tinyserve, execlab, pitwall, website):
+    for draw in (hero, *(draw for draw, _ in PROJECTS)):
         (ASSETS / f"{draw.__name__}.svg").write_text(draw(T))
     for name, label, colour in HEADINGS:
         (ASSETS / f"heading-{name}.svg").write_text(heading(label, colour))
+    readme = ROOT / "README.md"
+    page, count = re.subn(re.escape(START) + ".*?" + re.escape(END), lambda _: grid(), readme.read_text(), flags=re.S)
+    if count != 1:
+        raise SystemExit("README.md needs exactly one projects section")
+    readme.write_text(page)
 
 
 if __name__ == "__main__":
