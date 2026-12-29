@@ -227,22 +227,24 @@ def lock_whatif(t):
 
 
 def need_vector_index(t):
-    # Its answers in the README's repeat run. None means "too close to call".
-    checks = [("DBpedia text", ["no", None, None]), ("with filters", ["no", None, None]),
-              ("GloVe, 100k", ["no", "no", None]), ("GloVe, 300k", ["no", None, None])]
+    # Two real cases from the README, both with a 1 ms limit.
+    cases = [("500k image vectors, 1 ms limit", "YES", "an HNSW graph", "bad"),
+             ("120k texts with filters, 1 ms limit", "NO", "a binary scan", "live")]
     art = []
-    for i, (label, answers) in enumerate(checks):
-        y = 104 + i * 26
-        art.append(text(24, y + 15, label, t["text"], 13))
-        for k, answer in enumerate(answers):
-            x = 136 + k * 80
-            art += [plate(x, y, 74, 21, t["soft"] if answer else t["panel"], t["live"] if answer else t["dim"], 6,
-                          "" if answer else 'stroke-dasharray="4 3" class="close"'),
-                    text(x + 37, y + 15, answer or "too close", t["text"] if answer else t["dim"], 13 if answer else 11,
-                         "middle", 700)]
-    art.append(text(24, 226, "12 checks: 5 right, 0 wrong, 7 too close", t["dim"], 13))
-    css = "@keyframes m{50%{opacity:.5}}.close{animation:m 3s ease-in-out infinite}"
-    return card(t, "need-vector-index", "Python", ["Do your embeddings need an index at all?", "Measures your own data and answers"], art, css)
+    for i, (question, answer, pick, colour) in enumerate(cases):
+        y = 121 + i * 48
+        art += [text(24, y, question, t["text"], 14), plate(24, y + 7, 62, 26, t[colour], "none", 7, f'class="a a{i}"'),
+                text(55, y + 25, answer, t["ink"], 15, "middle", 800), text(98, y + 25, f"use {pick}", t[colour], 15, weight=700)]
+    art.append(text(24, 226, "28 of 30 answers right; always no gets 25", t["dim"], 13))
+    css = "@keyframes a{50%{opacity:.55}}.a{animation:a 3s ease-in-out infinite}.a1{animation-delay:-1.5s}"
+    return card(t, "need-vector-index", "Python", ["Do your embeddings need an index at all?", "Names the cheapest option on your data"], art, css)
+
+
+def crash_dedupe(t):
+    art = two_bars(t, [("whole trace (4.2% hidden)", 76.4, "76.4%", "bad"), ("top 3 frames (5.4% hidden)", 33.9, "33.9%", "live")],
+                   "crashes split off their bug, injected faults")
+    return card(t, "crash-dedupe", "Python", ["Groups Python, Java and JavaScript", "stack traces into distinct bugs"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
 
 
 def pool_rightsize(t):
@@ -254,18 +256,18 @@ def pool_rightsize(t):
 
 def redis_rightsize(t):
     # Predicted allkeys-lru hit rate at each memory size, from the README's example.
-    curve = [(2.6, 48.10), (3.2, 51.79), (4.1, 55.20), (5.4, 58.39), (7.3, 61.02), (9.9, 63.69), (13.7, 66.17),
-             (19.2, 68.70), (27.0, 71.17), (38.2, 73.40), (54.3, 74.69), (77.4, 75.11)]
-    at = [(30 + 330 * math.log(mb / 2.6) / math.log(77.4 / 2.6), 198 - (hit - 48.1) * 2.9) for mb, hit in curve]
+    curve = [(2.5, 29.45), (2.7, 33.04), (3.2, 37.16), (3.7, 41.28), (4.6, 45.30), (5.8, 49.53), (7.5, 53.68),
+             (10.0, 58.08), (13.6, 62.30), (18.7, 67.27), (26.0, 71.79), (36.4, 76.20)]
+    at = [(30 + 330 * math.log(mb / 2.5) / math.log(36.4 / 2.5), 198 - (hit - 29.45) * 1.7) for mb, hit in curve]
     line = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in at)
-    x, y = at[10]
+    x, y = at[-1]
     art = [f'<path d="M24 204H372" stroke="{t["line"]}" stroke-width="2"/>',
            f'<path d="{line}" fill="none" stroke="{t["live"]}" stroke-width="3" pathLength="100" class="c" filter="url(#glow)"/>',
            f'<path d="M{x:.1f} {y:.1f}V204" stroke="{t["lead"]}" stroke-width="2" stroke-dasharray="4 4"/>',
            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{t["lead"]}" class="p"/>',
-           text(x - 12, 188, "54 MB is enough", t["lead"], 14, "end", 700),
-           text(24, 176, "48%", t["text"], 13), text(x - 14, 116, "75% hit rate", t["text"], 13, "end"),
-           text(24, 224, "0.22-point mean error, 124 server checks", t["dim"], 13)]
+           text(x - 12, 188, "36 MB is enough", t["lead"], 14, "end", 700),
+           text(24, 172, "2.5 MB: 29%", t["text"], 13), text(x - 14, 116, "76% hit rate", t["text"], 13, "end"),
+           text(24, 224, "0.23-point mean error, sizing down only", t["dim"], 13)]
     css = ("@keyframes c{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}.c{stroke-dasharray:100;animation:c 6s -2s ease-out infinite}"
            "@keyframes p{50%{opacity:.4}}.p{animation:p 2s ease-in-out infinite}")
     return card(t, "redis-rightsize", "Go", ["Predicts your Redis hit rate at every", "memory size from a minute of traffic"], art, css)
@@ -283,6 +285,8 @@ PROJECTS = [
     (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
     (need_vector_index, "tells you whether your embeddings need a vector index at all"),
     (pool_rightsize, "predicts how many database connections a Java app needs"),
+    (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
+    (crash_dedupe, "groups stack traces into distinct bugs"),
     (raftkv, "a linearizable key-value store in Go"),
     (nanolob, "a C++20 matching engine"),
     (tinyserve, "an LLM inference server"),
