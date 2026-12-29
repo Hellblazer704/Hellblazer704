@@ -1,0 +1,51 @@
+name: cluster
+
+on:
+  issues:
+    types: [opened]
+  push: # redraw when the simulation or the drawing code changes
+    branches: [main]
+    paths: ["src/**", ".github/workflows/cluster.yml"]
+
+permissions:
+  contents: write
+  issues: write
+
+# One run at a time. A run handles every open move, so a move whose own run
+# was replaced in the queue is still played.
+concurrency: cluster
+
+jobs:
+  play:
+    if: github.event_name == 'push' || startsWith(github.event.issue.title, 'raft|')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect moves
+        run: |
+          gh api "repos/$REPO/issues?state=open&sort=created&direction=asc&per_page=50" \
+            --jq '[.[] | select(.pull_request == null) | select(.title | startswith("raft|"))
+                   | {number, title, user: .user.login}]' > "$RUNNER_TEMP/moves.json"
+      - name: Play
+        run: python3 src/play.py < "$RUNNER_TEMP/moves.json" > "$RUNNER_TEMP/replies.jsonl"
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A README.md assets src/state.json
+          git diff --cached --quiet || git commit -m "Update cluster picture"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Reply and close
+        run: |
+          while read -r line; do
+            number=$(jq -r .number <<< "$line")
+            jq '{body: .reply}' <<< "$line" | gh api "repos/$REPO/issues/$number/comments" --input - > /dev/null
+            gh api -X PATCH "repos/$REPO/issues/$number" -f state=closed > /dev/null
+          done < "$RUNNER_TEMP/replies.jsonl"
