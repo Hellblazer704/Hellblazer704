@@ -110,12 +110,11 @@ def heading(label, colour):
 
 HEADINGS = [("cluster", "Make this cluster lose a write", "bad"), ("projects", "Projects", "lead"),
             ("bugs", "Bugs worth reading about", "live")]
-ACCENT = {"batchleak": "lead", "lock-whatif": "live", "fasterif": "bad", "raftkv": "lead",
-          "nanolob": "live", "tinyserve": "bad", "execlab": "lead", "pitwall": "live"}
 
 
 def card(t, name, lang, line, art, css=""):
-    accent = t[ACCENT[name]]
+    position = [slug(draw) for draw, _ in PROJECTS].index(name)
+    accent = t[("lead", "live", "bad")[position % 3]]
     tab = len(lang) * 9.6 + 26
     body = [panel(3, 3, 394, 234, accent), text(24, 42, name.upper(), accent, 25, weight=800, extra='filter="url(#glow)"'),
             plate(382 - tab, 20, tab, 26, accent, "none", 8), text(382 - tab / 2, 38, lang, t["ink"], 15, "middle", 700)]
@@ -234,6 +233,26 @@ def lock_whatif(t):
     return card(t, "lock-whatif", "C++20", ["Predicts how much faster a program gets", "if you fix one lock, before you fix it"], art, css)
 
 
+def need_vector_index(t):
+    # Its answer in each GloVe check from the README; False marks the wrong one.
+    checks = [("300k rows", [("no", True), ("yes", True), ("yes", True)]),
+              ("300k, filtered", [("no", True), ("no", True), ("no", True)]),
+              ("100k rows", [("no", True), ("yes", False), ("no", True)])]
+    art = []
+    for i, (label, answers) in enumerate(checks):
+        y = 108 + i * 34
+        art.append(text(24, y + 19, label, t["text"], 13))
+        for k, (answer, right) in enumerate(answers):
+            x, colour = 146 + k * 78, t["live"] if right else t["bad"]
+            art += [plate(x, y, 70, 27, t["soft"] if right else t["panel"], colour, 7,
+                          "" if right else 'stroke-dasharray="4 3" class="miss"'),
+                    text(x + 35, y + 18, answer if right else f"{answer}: wrong", t["text"] if right else colour,
+                         14 if right else 11, "middle", 700)]
+    art.append(text(24, 226, "right in 8 of 9 checks, 3 runs on GloVe", t["dim"], 13))
+    css = "@keyframes m{50%{opacity:.35}}.miss{animation:m 2.4s ease-in-out infinite}"
+    return card(t, "need-vector-index", "Python", ["Do your embeddings need an index at all?", "Measures your own data and answers"], art, css)
+
+
 def slug(draw):
     return draw.__name__.replace("_", "-")
 
@@ -244,6 +263,7 @@ PROJECTS = [
     (batchleak, "finds the PyTorch line that makes a model's answer depend on its padding or batch"),
     (lock_whatif, "predicts how much faster a Linux program gets if one lock is fixed"),
     (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
+    (need_vector_index, "tells you whether your embeddings need a vector index at all"),
     (raftkv, "a linearizable key-value store in Go"),
     (nanolob, "a C++20 matching engine"),
     (tinyserve, "an LLM inference server"),
