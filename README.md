@@ -7,6 +7,17 @@
 Five nodes run [a small Raft built for this page](src/raft.py). Crash the leader, take down the majority, or send a write, then see what survives. Each button opens a prefilled GitHub issue. Submit it, and the picture updates in about a minute.
 
 <!-- cluster:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/cluster-0-dark.svg"><img src="assets/cluster-0-light.svg" alt="Raft cluster: n3 leads term 1" width="100%"></picture>
+
+<a href="https://github.com/Hellblazer704/Hellblazer704/issues/new?title=raft%7Ccrash%7C1&amp;body=Press%20the%20green%20button%20below%20without%20changing%20the%20title.%20The%20cluster%20on%20the%20profile%20updates%20in%20about%20a%20minute."><picture><source media="(prefers-color-scheme: dark)" srcset="assets/crash-1-dark.svg"><img src="assets/crash-1-light.svg" alt="Crash n1" width="130"></picture></a>
+<a href="https://github.com/Hellblazer704/Hellblazer704/issues/new?title=raft%7Ccrash%7C2&amp;body=Press%20the%20green%20button%20below%20without%20changing%20the%20title.%20The%20cluster%20on%20the%20profile%20updates%20in%20about%20a%20minute."><picture><source media="(prefers-color-scheme: dark)" srcset="assets/crash-2-dark.svg"><img src="assets/crash-2-light.svg" alt="Crash n2" width="130"></picture></a>
+<a href="https://github.com/Hellblazer704/Hellblazer704/issues/new?title=raft%7Ccrash%7C3&amp;body=Press%20the%20green%20button%20below%20without%20changing%20the%20title.%20The%20cluster%20on%20the%20profile%20updates%20in%20about%20a%20minute."><picture><source media="(prefers-color-scheme: dark)" srcset="assets/crash-3-dark.svg"><img src="assets/crash-3-light.svg" alt="Crash n3" width="130"></picture></a>
+<a href="https://github.com/Hellblazer704/Hellblazer704/issues/new?title=raft%7Ccrash%7C4&amp;body=Press%20the%20green%20button%20below%20without%20changing%20the%20title.%20The%20cluster%20on%20the%20profile%20updates%20in%20about%20a%20minute."><picture><source media="(prefers-color-scheme: dark)" srcset="assets/crash-4-dark.svg"><img src="assets/crash-4-light.svg" alt="Crash n4" width="130"></picture></a>
+<a href="https://github.com/Hellblazer704/Hellblazer704/issues/new?title=raft%7Ccrash%7C5&amp;body=Press%20the%20green%20button%20below%20without%20changing%20the%20title.%20The%20cluster%20on%20the%20profile%20updates%20in%20about%20a%20minute."><picture><source media="(prefers-color-scheme: dark)" srcset="assets/crash-5-dark.svg"><img src="assets/crash-5-light.svg" alt="Crash n5" width="130"></picture></a>
+<br>
+<a href="https://github.com/Hellblazer704/Hellblazer704/issues/new?title=raft%7Cwrite&amp;body=Press%20the%20green%20button%20below%20without%20changing%20the%20title.%20The%20cluster%20on%20the%20profile%20updates%20in%20about%20a%20minute."><picture><source media="(prefers-color-scheme: dark)" srcset="assets/write-dark.svg"><img src="assets/write-light.svg" alt="Send a write" width="130"></picture></a>
+
+<sub>Nobody has played yet. So far: 0 crashes, 1 election.</sub>
 <!-- cluster:end -->
 
 <details>
