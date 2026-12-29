@@ -266,7 +266,7 @@ def redis_rightsize(t):
            f'<path d="M{x:.1f} {y:.1f}V204" stroke="{t["lead"]}" stroke-width="2" stroke-dasharray="4 4"/>',
            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{t["lead"]}" class="p"/>',
            text(x - 12, 188, "36 MB is enough", t["lead"], 14, "end", 700),
-           text(24, 172, "2.5 MB: 29%", t["text"], 13), text(x - 14, 116, "76% hit rate", t["text"], 13, "end"),
+           text(24, 146, "2.5 MB: 29%", t["text"], 13), text(x - 14, 116, "76% hit rate", t["text"], 13, "end"),
            text(24, 224, "0.23-point mean error, sizing down only", t["dim"], 13)]
     css = ("@keyframes c{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}.c{stroke-dasharray:100;animation:c 6s -2s ease-out infinite}"
            "@keyframes p{50%{opacity:.4}}.p{animation:p 2s ease-in-out infinite}")
