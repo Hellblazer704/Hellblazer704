@@ -42,6 +42,7 @@ The full-size version is [raftkv](https://github.com/Hellblazer704/raftkv), whic
 <a href="https://github.com/Hellblazer704/pool-rightsize"><img src="assets/pool-rightsize.svg" alt="pool-rightsize: predicts how many database connections a Java app needs" width="276"></a>
 <a href="https://github.com/Hellblazer704/redis-rightsize"><img src="assets/redis-rightsize.svg" alt="redis-rightsize: predicts a Redis cache&#x27;s hit rate at every memory size" width="276"></a>
 <a href="https://github.com/Hellblazer704/crash-dedupe"><img src="assets/crash-dedupe.svg" alt="crash-dedupe: groups stack traces into distinct bugs" width="276"></a>
+<a href="https://github.com/Hellblazer704/label-more"><img src="assets/label-more.svg" alt="label-more: tells you whether more labelled data would help your model, with odds" width="276"></a>
 <a href="https://github.com/Hellblazer704/raftkv"><img src="assets/raftkv.svg" alt="raftkv: a linearizable key-value store in Go" width="276"></a>
 <a href="https://github.com/Hellblazer704/nanolob"><img src="assets/nanolob.svg" alt="nanolob: a C++20 matching engine" width="276"></a>
 <a href="https://github.com/Hellblazer704/tinyserve"><img src="assets/tinyserve.svg" alt="tinyserve: an LLM inference server" width="276"></a>

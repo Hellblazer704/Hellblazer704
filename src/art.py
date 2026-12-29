@@ -240,6 +240,20 @@ def need_vector_index(t):
     return card(t, "need-vector-index", "Python", ["Do your embeddings need an index at all?", "Names the cheapest option on your data"], art, css)
 
 
+def label_more(t):
+    # The README's demo: the advice, its odds, and the gain measured later.
+    cases = [("bank questions, goal of 87.8%", "LABEL MORE", "97% odds, gained 5.8", "live"),
+             ("telescope events, goal of 80.4%", "STOP", "6% odds, gained 0.0", "bad")]
+    art = []
+    for i, (question, answer, outcome, colour) in enumerate(cases):
+        y = 121 + i * 48
+        art += [text(24, y, question, t["text"], 14), plate(24, y + 7, 116, 26, t[colour], "none", 7, f'class="a a{i}"'),
+                text(82, y + 25, answer, t["ink"], 15, "middle", 800), text(152, y + 25, outcome, t[colour], 15, weight=700)]
+    art.append(text(24, 226, "answers about half, wrong on 5-6% of them", t["dim"], 13))
+    css = "@keyframes a{50%{opacity:.55}}.a{animation:a 3s ease-in-out infinite}.a1{animation-delay:-1.5s}"
+    return card(t, "label-more", "Python", ["Would more labelled data help your model?", "Answers with odds, or says it can't tell"], art, css)
+
+
 def crash_dedupe(t):
     art = two_bars(t, [("whole trace (4.2% hidden)", 76.4, "76.4%", "bad"), ("top 3 frames (5.4% hidden)", 33.9, "33.9%", "live")],
                    "crashes split off their bug, injected faults")
@@ -287,6 +301,7 @@ PROJECTS = [
     (pool_rightsize, "predicts how many database connections a Java app needs"),
     (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
     (crash_dedupe, "groups stack traces into distinct bugs"),
+    (label_more, "tells you whether more labelled data would help your model, with odds"),
     (raftkv, "a linearizable key-value store in Go"),
     (nanolob, "a C++20 matching engine"),
     (tinyserve, "an LLM inference server"),
