@@ -7,9 +7,10 @@ is copied from the README or benchmark report of the project it describes.
 from __future__ import annotations
 
 import math
+import random
 
 from draw import ASSETS, write_buttons
-from theme import SANS, THEMES, rect, svg, text
+from theme import SANS, T, panel, plate, rect, svg, text
 
 SESSION = [
     ("go test ./chaos -run TestRandomFaultSchedules", "raftkv: 1,000 fault schedules per push, checked for linearizability"),
@@ -19,33 +20,105 @@ SESSION = [
 ]
 
 
+# The name is drawn as strokes on a 40 x 64 grid, so it looks the same on every
+# computer without needing a font.
+LETTERS = {
+    "S": "M40 0H8L0 8V25L7 32H33L40 39V56L32 64H0",
+    "R": "M0 64V0H32L40 8V26L32 34H0M20 34L40 64",
+    "I": "M0 0V64",
+    "A": "M0 64V10L10 0H30L40 10V64M0 38H40",
+    "L": "M0 0V56L8 64H40",
+    "E": "M40 0H0V64H40M0 32H32",
+    "H": "M0 0V64M40 0V64M0 32H40",
+}
+
+
+def lettering(word):
+    x, out = 0, []
+    for ch in word:
+        out.append(f'<path transform="translate({x} 0)" d="{LETTERS[ch]}"/>')
+        x += 22 if ch == "I" else 62
+    return "".join(out)
+
+
+def skyline(t):
+    rng = random.Random(77)
+    out = ['<clipPath id="sky"><path d="M18 0H840V238H0V18Z"/></clipPath><linearGradient id="dusk" x2="0" y2="1">'
+           '<stop stop-color="#090518"/><stop offset=".4" stop-color="#3a0f66"/><stop offset=".78" stop-color="#d81b72"/>'
+           '</linearGradient><g clip-path="url(#sky)">', rect(0, 0, 840, 240, "url(#dusk)")]
+    for layer, (shade, low, high) in enumerate([("#1d0c42", 70, 128), ("#0b0620", 28, 92)]):
+        x = -8
+        while x < 840:
+            w, h = rng.randint(30, 66), rng.randint(low, high)
+            out.append(rect(x, 240 - h, w, h, shade))
+            if rng.random() < .35:
+                out.append(f'<path d="M{x + w / 2:g} {240 - h}v-18" stroke="{shade}" stroke-width="3"/>')
+            for wx in range(x + 7, x + w - 7, 10):
+                for wy in range(240 - h + 9, 234, 13):
+                    if rng.random() < (.2 if layer == 0 else .32):
+                        colour = rng.choice([t["live"], t["live"], t["lead"], t["bad"]])
+                        blink = f'class="lit" style="animation-delay:-{rng.random() * 7:.1f}s"' if rng.random() < .2 else ""
+                        out.append(rect(wx, wy, 4, 6, colour, extra=f'opacity="{.5 if layer == 0 else .85}" {blink}'))
+            x += w + rng.randint(-4, 5)
+    for i in range(34):
+        x, y = rng.randint(0, 860), rng.randint(-60, 200)
+        out.append(f'<path class="rain moving" style="animation-delay:-{rng.random() * 1.6:.2f}s" '
+                   f'd="M{x} {y}l-7 26" stroke="{t["live"]}" stroke-opacity=".38"/>')
+    return "".join(out) + "</g>"
+
+
 def hero(t):
     total = 18
-    css, body = [], [
-        text(4, 62, "Srisailesh", t["text"], 62, weight=800, font=SANS, extra='letter-spacing="-1.5"'),
-        text(6, 100, "I build systems and ML infrastructure from scratch, then try to break them.",
-             t["dim"], 21, font=SANS),
-        rect(1, 126, 838, 292, t["panel"], t["line"], 12),
-    ]
+    name = lettering("SRISAILESH")
+    frame = 'transform="translate(70 40) scale(1.33)" fill="none" stroke-width="11" stroke-linejoin="bevel"'
+    css = ["@keyframes ga{0%,91%,100%{transform:translate(0,0)}92%{transform:translate(-9px,2px)}94%{transform:translate(6px,-2px)}96%{transform:translate(-4px,0)}}"
+           "@keyframes gb{0%,91%,100%{transform:translate(0,0)}92%{transform:translate(8px,-2px)}94%{transform:translate(-7px,2px)}96%{transform:translate(5px,0)}}"
+           ".ga{animation:ga 6s steps(1) infinite}.gb{animation:gb 6s steps(1) infinite}"
+           "@keyframes lit{45%{opacity:.1}}.lit{animation:lit 7s steps(2) infinite}"
+           "@keyframes rain{from{transform:translate(14px,-52px)}to{transform:translate(-22px,82px)}}.rain{animation:rain 1.6s linear infinite}"]
+    body = [skyline(t),
+            f'<g class="ga"><g {frame} stroke="{t["live"]}"><g transform="translate(-3.5 2)">{name}</g></g></g>',
+            f'<g class="gb"><g {frame} stroke="{t["bad"]}"><g transform="translate(3.5 -1)">{name}</g></g></g>',
+            f'<g {frame} stroke="{t["lead"]}">{name}</g>',
+            plate(46, 158, 748, 36, t["lead"], "none", 12),
+            text(420, 182, "I build systems and ML infrastructure from scratch, then try to break them.",
+                 t["ink"], 19, "middle", 700, SANS, 'textLength="704" lengthAdjust="spacingAndGlyphs"'),
+            panel(3, 252, 834, 290, t["bad"])]
     for i, (cmd, out) in enumerate(SESSION):
-        y = 164 + i * 64
+        y = 294 + i * 64
         a = i * 22
         b, c = a + 10, a + 12
         css.append(f"@keyframes t{i}{{0%,{a}%{{width:0}}{b}%,97%{{width:800px}}100%{{width:0}}}}"
                    f"@keyframes o{i}{{0%,{b}%{{opacity:0}}{c}%,97%{{opacity:1}}100%{{opacity:0}}}}"
                    f".t{i}{{animation:t{i} {total}s -1.7s steps(60) infinite}}.o{i}{{animation:o{i} {total}s -1.7s infinite}}")
         body.append(f'<clipPath id="c{i}"><rect class="t{i}" x="20" y="{y - 22}" width="800" height="32"/></clipPath>')
-        body.append(f'<g clip-path="url(#c{i})">{text(26, y, "$", t["lead"], 18, weight=700)}'
-                    f'{text(46, y, cmd, t["text"], 18, weight=600)}</g>')
-        body.append(f'<g class="o{i}">{text(46, y + 26, out, t["live"], 17)}</g>')
-    return svg(840, 420, "Srisailesh. I build systems and ML infrastructure from scratch, then try to break them.",
+        body.append(f'<g clip-path="url(#c{i})">{text(28, y, ">", t["bad"], 18, weight=700)}'
+                    f'{text(48, y, cmd, t["lead"], 18, weight=700)}</g>')
+        body.append(f'<g class="o{i}">{text(48, y + 26, out, t["live"], 17)}</g>')
+    return svg(840, 546, "Srisailesh. I build systems and ML infrastructure from scratch, then try to break them.",
                body, "".join(css))
 
 
+def heading(label, colour):
+    width = len(label) * 15 + 44
+    return svg(840, 50, label, [
+        plate(2, 6, width, 38, T[colour], "none", 12), text(22, 33, label.upper(), T["ink"], 22, weight=800,
+                                                            extra=f'textLength="{len(label) * 14.5:g}" lengthAdjust="spacingAndGlyphs"'),
+        f'<path d="M{width + 14} 25H800l12 12H838" fill="none" stroke="{T[colour]}" stroke-width="2"/>',
+        *(rect(width + 14 + i * 14, 32, 8, 5, T[colour], extra='opacity=".7"') for i in range(5))])
+
+
+HEADINGS = [("cluster", "Make this cluster lose a write", "bad"), ("projects", "Projects", "lead"),
+            ("bugs", "Bugs worth reading about", "live")]
+ACCENT = dict(raftkv="live", nanolob="bad", tinyserve="lead", execlab="live", pitwall="bad", website="lead")
+
+
 def card(t, name, lang, line, art, css=""):
-    body = [rect(1, 1, 398, 238, t["panel"], t["line"], 12), text(22, 38, name, t["text"], 24, weight=700),
-            text(378, 37, lang, t["dim"], 15, "end")]
-    body += [text(22, 64 + i * 21, part, t["dim"], 16, font=SANS) for i, part in enumerate(line)]
+    accent = t[ACCENT[name]]
+    tab = len(lang) * 9.6 + 26
+    body = [panel(3, 3, 394, 234, accent), text(24, 42, name.upper(), accent, 25, weight=800, extra='filter="url(#glow)"'),
+            plate(382 - tab, 20, tab, 26, accent, "none", 8), text(382 - tab / 2, 38, lang, t["ink"], 15, "middle", 700)]
+    body += [text(24, 68 + i * 21, part, t["text"], 16, font=SANS) for i, part in enumerate(line)]
     return svg(400, 240, f"{name}: {' '.join(line)}", body + art, css)
 
 
@@ -54,7 +127,7 @@ def raftkv(t):
     for row in range(3):
         y = 108 + row * 40
         for col in range(8):
-            art.append(rect(22 + col * 45, y, 40, 30, t["soft"], t["live"], 5, f'class="e r{row}c{col}"'))
+            art.append(plate(22 + col * 45, y, 40, 30, t["soft"], t["live"], 7, f'class="e r{row}c{col}"'))
     css = "@keyframes e{0%{opacity:.12}8%,85%{opacity:1}100%{opacity:.12}}.e{animation:e 6s infinite both}"
     css += "".join(f".r{r}c{c}{{animation-delay:{c * .45 + r * .16 - 5:.2f}s}}" for r in range(3) for c in range(8))
     return card(t, "raftkv", "Go", ["Linearizable key-value store on my own", "Raft, with live shard migration"], art, css)
@@ -67,7 +140,7 @@ def nanolob(t):
         css += f".k{side}{{transform-origin:{origin}}}"
         for i, w in enumerate(sizes[side]):
             x = 197 - w if side == 0 else 203
-            art.append(rect(x, 106 + i * 24, w, 18, t[colour], r=3,
+            art.append(rect(x, 106 + i * 24, w, 18, t[colour],
                             extra=f'class="s k{side}" style="animation-delay:-{(i * 7 + side * 4) % 11 * .3:.1f}s"'))
     return card(t, "nanolob", "C++20", ["Limit order book and matching engine,", "33 ns median add on a laptop"], art, css)
 
@@ -76,7 +149,7 @@ def tinyserve(t):
     full = 262
     short = full * .46 / 3.10
     art = []
-    for i, (label, w, value, colour) in enumerate([("static", full, "3.10 s", "dim"), ("continuous", short, "0.46 s", "lead")]):
+    for i, (label, w, value, colour) in enumerate([("static", full, "3.10 s", "bad"), ("continuous", short, "0.46 s", "lead")]):
         y = 128 + i * 52
         art += [text(22, y - 7, f"{label} batching", t["text"], 14), rect(22, y, w, 20, t[colour], r=4, extra=f'class="g g{i}"'),
                 text(32 + w, y + 16, value, t["text"], 16, weight=700)]
@@ -104,7 +177,7 @@ def execlab(t):
 
 def pitwall(t):
     track = "M70 196C30 196 28 128 74 122C120 116 128 158 168 150C214 140 206 104 262 106C340 108 380 150 346 184C326 204 262 176 214 188C160 200 120 196 70 196Z"
-    art = [f'<path d="{track}" fill="none" stroke="{t["line"]}" stroke-width="13"/>',
+    art = [f'<path d="{track}" fill="none" stroke="{t["line"]}" stroke-width="15"/>',
            f'<path d="{track}" fill="none" stroke="{t["dim"]}" stroke-dasharray="7 9"/>']
     for i, (colour, lap) in enumerate([("lead", 5.6), ("live", 5.9), ("bad", 6.3)]):
         art.append(f'<circle r="7" fill="{t[colour]}" class="moving"><animateMotion dur="{lap}s" begin="-{i * .4}s" '
@@ -115,7 +188,7 @@ def pitwall(t):
 
 def website(t):
     wave = "M22 160" + "".join(f"L{x} {160 - 34 * math.sin((x - 22) / 26) * math.sin((x - 22) / 113):.1f}" for x in range(26, 380, 4))
-    art = [f'<path d="{wave}" fill="none" stroke="{t["lead"]}" stroke-width="3" stroke-linejoin="round" class="w" pathLength="100"/>',
+    art = [f'<path d="{wave}" fill="none" stroke="{t["lead"]}" stroke-width="3" stroke-linejoin="round" filter="url(#glow)" class="w" pathLength="100"/>',
            text(22, 222, "srisailesh.vercel.app", t["text"], 16, weight=700)]
     css = "@keyframes w{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}.w{stroke-dasharray:100;animation:w 5s -1.5s ease-in-out infinite}"
     return card(t, "website", "2026", ["Everything else: research, hackathons,", "and how to get in touch"], art, css)
@@ -124,9 +197,10 @@ def website(t):
 def main():
     ASSETS.mkdir(exist_ok=True)
     write_buttons()
-    for mode, t in THEMES.items():
-        for draw in (hero, raftkv, nanolob, tinyserve, execlab, pitwall, website):
-            (ASSETS / f"{draw.__name__}-{mode}.svg").write_text(draw(t))
+    for draw in (hero, raftkv, nanolob, tinyserve, execlab, pitwall, website):
+        (ASSETS / f"{draw.__name__}.svg").write_text(draw(T))
+    for name, label, colour in HEADINGS:
+        (ASSETS / f"heading-{name}.svg").write_text(heading(label, colour))
 
 
 if __name__ == "__main__":
