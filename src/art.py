@@ -14,8 +14,8 @@ from theme import SANS, T, image, panel, plate, rect, svg, text
 
 SESSION = [
     ("batchleak hf uw-madison/yoso-4096", "batchleak: YOSO attention in Transformers 5.27.1 ignores padding"),
-    ("go test ./chaos -run TestRandomFaultSchedules", "raftkv: 1,000 fault schedules per push, checked for linearizability"),
-    ("./build/bench/nanolob_bench", "nanolob: 33 ns median order add, no heap allocation while matching"),
+    ("lock-whatif report", "lock-whatif: 9.9% mean error predicting three LevelDB speedups"),
+    ("fasterif rank examples/shop.json.gz", "fasterif: 6.0% mean p99 error on synthetic services, high load"),
     ("python -m tinyserve.bench.sweep_pareto --rates 8", "tinyserve: p99 time to first token 3.10 s -> 0.46 s"),
 ]
 
@@ -110,7 +110,8 @@ def heading(label, colour):
 
 HEADINGS = [("cluster", "Make this cluster lose a write", "bad"), ("projects", "Projects", "lead"),
             ("bugs", "Bugs worth reading about", "live")]
-ACCENT = dict(batchleak="lead", raftkv="live", nanolob="bad", tinyserve="lead", execlab="live", pitwall="bad")
+ACCENT = {"batchleak": "lead", "lock-whatif": "live", "fasterif": "bad", "raftkv": "lead",
+          "nanolob": "live", "tinyserve": "bad", "execlab": "lead", "pitwall": "live"}
 
 
 def card(t, name, lang, line, art, css=""):
@@ -145,18 +146,31 @@ def nanolob(t):
     return card(t, "nanolob", "C++20", ["Limit order book and matching engine,", "33 ns median add on a laptop"], art, css)
 
 
+def two_bars(t, rows, caption):
+    """Two labelled bars on one scale: (label, value, shown as, colour)."""
+    art, longest = [], max(value for _, value, _, _ in rows)
+    for i, (label, value, shown, colour) in enumerate(rows):
+        y, w = 128 + i * 52, 262 * value / longest
+        art += [text(24, y - 7, label, t["text"], 14), rect(24, y, w, 20, t[colour], extra=f'class="g g{i}"'),
+                text(34 + w, y + 16, shown, t["text"], 16, weight=700)]
+    return [*art, text(24, 222, caption, t["dim"], 13)]
+
+
+GROW = "@keyframes g{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}.g{transform-box:fill-box;transform-origin:left}"
+
+
 def tinyserve(t):
-    full = 262
-    short = full * .46 / 3.10
-    art = []
-    for i, (label, w, value, colour) in enumerate([("static", full, "3.10 s", "bad"), ("continuous", short, "0.46 s", "lead")]):
-        y = 128 + i * 52
-        art += [text(22, y - 7, f"{label} batching", t["text"], 14), rect(22, y, w, 20, t[colour], r=4, extra=f'class="g g{i}"'),
-                text(32 + w, y + 16, value, t["text"], 16, weight=700)]
-    art.append(text(22, 222, "p99 first token, 8 req/s, small CPU model", t["dim"], 13))
-    css = ("@keyframes g{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}.g{transform-box:fill-box;transform-origin:left}"
-           ".g0{animation:g 3.1s linear}.g1{animation:g .46s linear}")
-    return card(t, "tinyserve", "Python", ["LLM inference server: paged KV cache,", "continuous batching, speculation"], art, css)
+    art = two_bars(t, [("static batching", 3.10, "3.10 s", "bad"), ("continuous batching", .46, "0.46 s", "lead")],
+                   "p99 first token, 8 req/s, small CPU model")
+    return card(t, "tinyserve", "Python", ["LLM inference server: paged KV cache,", "continuous batching, speculation"], art,
+                GROW + ".g0{animation:g 3.1s linear}.g1{animation:g .46s linear}")
+
+
+def fasterif(t):
+    art = two_bars(t, [("p99 error, ignoring queues", 22.1, "22.1%", "live"), ("p99 error, fasterif", 6.0, "6.0%", "lead")],
+                   "mean of 8 changes, synthetic work, high load")
+    return card(t, "fasterif", "Go", ["Predicts p50 and p99 if one service were", "faster, from traces you already have"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
 
 
 def execlab(t):
@@ -205,10 +219,31 @@ def batchleak(t):
     return card(t, "batchleak", "Python", ["Finds the line of PyTorch code that lets", "padding or batch neighbours leak in"], art, css)
 
 
+def lock_whatif(t):
+    # LevelDB, 16 cache shards instead of 1: every case in the README's table.
+    art = []
+    for i, (threads, predicted, measured) in enumerate([(2, 1.33, 1.73), (4, 1.63, 1.53), (8, 1.55, 1.55)]):
+        y = 112 + i * 28
+        art.append(text(24, y + 15, f"{threads} threads", t["text"], 13))
+        for k, (value, colour) in enumerate([(predicted, "lead"), (measured, "live")]):
+            art += [rect(108, y + k * 11, value * 120, 9, t[colour], extra=f'class="g" style="animation-delay:{i * .25 + k * .1:.2f}s"'),
+                    text(114 + value * 120, y + 9 + k * 11, f"{value:.2f}x", t[colour], 12, weight=700)]
+    art += [text(24, 206, "predicted", t["lead"], 13, weight=700), text(108, 206, "measured", t["live"], 13, weight=700),
+            text(24, 224, "LevelDB, 16 cache shards, 4-core VM", t["dim"], 13)]
+    css = "@keyframes g{0%{transform:scaleX(0)}}.g{transform-box:fill-box;transform-origin:left;animation:g 1.2s ease-out both}"
+    return card(t, "lock-whatif", "C++20", ["Predicts how much faster a program gets", "if you fix one lock, before you fix it"], art, css)
+
+
+def slug(draw):
+    return draw.__name__.replace("_", "-")
+
+
 # The project grid, in page order. A new project needs a drawing function above,
 # an accent colour, and a line here.
 PROJECTS = [
     (batchleak, "finds the PyTorch line that makes a model's answer depend on its padding or batch"),
+    (lock_whatif, "predicts how much faster a Linux program gets if one lock is fixed"),
+    (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
     (raftkv, "a linearizable key-value store in Go"),
     (nanolob, "a C++20 matching engine"),
     (tinyserve, "an LLM inference server"),
@@ -219,8 +254,8 @@ START, END = "<!-- projects:start -->", "<!-- projects:end -->"
 
 
 def grid():
-    cards = [f'<a href="https://github.com/Hellblazer704/{draw.__name__}">'
-             f'{image(draw.__name__, f"{draw.__name__}: {about}", 276)}</a>' for draw, about in PROJECTS]
+    cards = [f'<a href="https://github.com/Hellblazer704/{slug(draw)}">'
+             f'{image(slug(draw), f"{slug(draw)}: {about}", 276)}</a>' for draw, about in PROJECTS]
     return "\n".join([START, *cards, END])
 
 
@@ -228,7 +263,7 @@ def main():
     ASSETS.mkdir(exist_ok=True)
     write_buttons()
     for draw in (hero, *(draw for draw, _ in PROJECTS)):
-        (ASSETS / f"{draw.__name__}.svg").write_text(draw(T))
+        (ASSETS / f"{slug(draw)}.svg").write_text(draw(T))
     for name, label, colour in HEADINGS:
         (ASSETS / f"heading-{name}.svg").write_text(heading(label, colour))
     readme = ROOT / "README.md"
