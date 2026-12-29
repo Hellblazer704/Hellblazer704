@@ -292,7 +292,6 @@ PROJECTS = [
     (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
     (need_vector_index, "tells you whether your embeddings need a vector index at all"),
     (pool_rightsize, "predicts how many database connections a Java app needs"),
-    (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
     (raftkv, "a linearizable key-value store in Go"),
     (nanolob, "a C++20 matching engine"),
     (tinyserve, "an LLM inference server"),
