@@ -267,11 +267,11 @@ def gogc_whatif(t):
                 GROW + ".g{animation:g 1.4s ease-out}")
 
 
-def three_bars(t, rows, captions):
+def three_bars(t, rows, captions, width=180):
     """Three bars with their labels on the left: (label, value, shown as, colour)."""
     art, longest = [], max(value for _, value, _, _ in rows)
     for i, (label, value, shown, colour) in enumerate(rows):
-        y, w = 108 + i * 30, 180 * value / longest
+        y, w = 108 + i * 30, width * value / longest
         art += [text(24, y + 15, label, t["text"], 14), rect(134, y, w, 20, t[colour], extra=f'class="g g{i}"'),
                 text(144 + w, y + 16, shown, t["text"], 16, weight=700)]
     return art + [text(24, 210 + i * 16, caption, t["dim"], 13) for i, caption in enumerate(captions)]
@@ -290,6 +290,15 @@ def ratelimit_backtest(t):
     art = three_bars(t, [("real nginx", 43.2, "43.2%", "live"), ("log with ms", 43.2, "43.2%", "lead"), ("plain log", 39.7, "39.7%", "bad")],
                      ["requests blocked, worst of 3 limits tried;", "ms log also needs request durations"])
     return card(t, "ratelimit-backtest", "TS", ["Replays your access logs to show which", "real users a rate limit would block"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
+
+
+def sweep_regret(t):
+    # The README's table for the 29 sweeps kept aside for testing.
+    art = three_bars(t, [("default", 26, "26%, saves 73%", "bad"), ("suggestion", 5.6, "5.6%, saves 43%", "lead"),
+                         ("fixed rule", 3.7, "3.7%, saves 35%", "live")],
+                     ["bar: best run lost, mean of 29 sweeps;", "default is Optuna's; one sweep can differ"], 95)
+    return card(t, "sweep-regret", "Python", ["Would early stopping have killed the", "best run of your last sweep?"], art,
                 GROW + ".g{animation:g 1.4s ease-out}")
 
 
@@ -349,6 +358,7 @@ GROUPS = [
         (need_vector_index, "tells you whether your embeddings need a vector index at all"),
         (label_more, "tells you whether more labelled data would help your model, with odds"),
         (late_labels, "estimates recent rates, precision and recall before all the labels have arrived"),
+        (sweep_regret, "replays a finished hyperparameter sweep to show whether early stopping would have lost the best run"),
     ]),
     ("scratch", ("Built from scratch", "bad"), [
         (raftkv, "a linearizable key-value store in Go"),

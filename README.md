@@ -50,6 +50,7 @@ The full-size version is [raftkv](https://github.com/Hellblazer704/raftkv), whic
 <a href="https://github.com/Hellblazer704/need-vector-index"><img src="assets/need-vector-index.svg" alt="need-vector-index: tells you whether your embeddings need a vector index at all" width="276"></a>
 <a href="https://github.com/Hellblazer704/label-more"><img src="assets/label-more.svg" alt="label-more: tells you whether more labelled data would help your model, with odds" width="276"></a>
 <a href="https://github.com/Hellblazer704/late-labels"><img src="assets/late-labels.svg" alt="late-labels: estimates recent rates, precision and recall before all the labels have arrived" width="276"></a>
+<a href="https://github.com/Hellblazer704/sweep-regret"><img src="assets/sweep-regret.svg" alt="sweep-regret: replays a finished hyperparameter sweep to show whether early stopping would have lost the best run" width="276"></a>
 
 <h2><img src="assets/heading-scratch.svg" alt="Built from scratch" width="100%"></h2>
 
