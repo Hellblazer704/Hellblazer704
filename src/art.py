@@ -109,12 +109,11 @@ def heading(label, colour):
         *(rect(width + 14 + i * 14, 32, 8, 5, T[colour], extra='opacity=".7"') for i in range(5))])
 
 
-HEADINGS = [("cluster", "Make this cluster lose a write", "bad"), ("projects", "Projects", "lead"),
-            ("bugs", "Bugs worth reading about", "live")]
+HEADINGS = [("cluster", "Make this cluster lose a write", "bad"), ("bugs", "Bugs worth reading about", "live")]
 
 
 def card(t, name, lang, line, art, css=""):
-    position = [slug(draw) for draw, _ in PROJECTS].index(name)
+    position = next(i for _, _, group in GROUPS for i, (draw, _) in enumerate(group) if slug(draw) == name)
     accent = t[("lead", "live", "bad")[position % 3]]
     tab = len(lang) * 9.6 + 26
     body = [panel(3, 3, 394, 234, accent), text(24, 42, name.upper(), accent, 25, weight=800, extra='filter="url(#glow)"'),
@@ -254,6 +253,34 @@ def label_more(t):
     return card(t, "label-more", "Python", ["Would more labelled data help your model?", "Answers with odds, or says it can't tell"], art, css)
 
 
+def stale_reads(t):
+    art = two_bars(t, [("error, table written within the lag", 25.6, "25.6 pts", "live"), ("error, stale-reads", 1.2, "1.2 pts", "lead")],
+                   "whole app, 18 runs, 4 apps; worst 4.9 pts")
+    return card(t, "stale-reads", "Go", ["How many reads could use a replica, and", "how many would return old data?"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
+
+
+def gogc_whatif(t):
+    art = two_bars(t, [("memory error, rule of thumb", 43, "43%", "live"), ("memory error, gogc-whatif", 15, "15%", "lead")],
+                   "4 unseen programs; GC CPU a tie, 21% each")
+    return card(t, "gogc-whatif", "Go", ["Record a Go program once, predict its", "memory at other GOGC and GOMEMLIMIT"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
+
+
+def late_labels(t):
+    # The README's opening example: Criteo ads, the newest day as seen on day 30.
+    rows = [("shown so far", 3.9, "3.9%", "bad"), ("estimate", 8.5, "8.5%", "lead"), ("in the end", 8.6, "8.6%", "live")]
+    art = []
+    for i, (label, value, shown, colour) in enumerate(rows):
+        y, w = 108 + i * 30, 180 * value / 8.6
+        art += [text(24, y + 15, label, t["text"], 14), rect(134, y, w, 20, t[colour], extra=f'class="g g{i}"'),
+                text(144 + w, y + 16, shown, t["text"], 16, weight=700)]
+    art += [text(24, 210, "ad conversion rate; tested on ads, city", t["dim"], 13),
+            text(24, 226, "requests and loans, not on fraud data", t["dim"], 13)]
+    return card(t, "late-labels", "Python", ["What recent rates, precision and recall", "become once the late labels arrive"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
+
+
 def crash_dedupe(t):
     art = two_bars(t, [("whole trace (4.2% hidden)", 76.4, "76.4%", "bad"), ("top 3 frames (5.4% hidden)", 33.9, "33.9%", "live")],
                    "crashes split off their bug, injected faults")
@@ -293,36 +320,50 @@ def slug(draw):
 
 # The project grid, in page order. A new project needs a drawing function above,
 # an accent colour, and a line here.
-PROJECTS = [
-    (batchleak, "finds the PyTorch line that makes a model's answer depend on its padding or batch"),
-    (lock_whatif, "predicts how much faster a Linux program gets if one lock is fixed"),
-    (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
-    (need_vector_index, "tells you whether your embeddings need a vector index at all"),
-    (pool_rightsize, "predicts how many database connections a Java app needs"),
-    (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
-    (crash_dedupe, "groups stack traces into distinct bugs"),
-    (label_more, "tells you whether more labelled data would help your model, with odds"),
-    (raftkv, "a linearizable key-value store in Go"),
-    (nanolob, "a C++20 matching engine"),
-    (tinyserve, "an LLM inference server"),
-    (execlab, "a trade execution research lab"),
-    (pitwall, "a Formula 1 strategy optimizer"),
+# One headed section per group, so a new project is one more line in its group.
+GROUPS = [
+    ("systems", ("Backend and performance", "lead"), [
+        (lock_whatif, "predicts how much faster a Linux program gets if one lock is fixed"),
+        (fasterif, "predicts latency if one service were faster, from OpenTelemetry or Jaeger traces"),
+        (stale_reads, "predicts how many PostgreSQL reads could move to a replica and how many would be stale"),
+        (pool_rightsize, "predicts how many database connections a Java app needs"),
+        (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
+        (gogc_whatif, "predicts a Go program's memory and GC CPU at other GOGC and GOMEMLIMIT settings"),
+        (crash_dedupe, "groups stack traces into distinct bugs"),
+    ]),
+    ("ml", ("Machine learning and data", "live"), [
+        (batchleak, "finds the PyTorch line that makes a model's answer depend on its padding or batch"),
+        (need_vector_index, "tells you whether your embeddings need a vector index at all"),
+        (label_more, "tells you whether more labelled data would help your model, with odds"),
+        (late_labels, "estimates recent rates, precision and recall before all the labels have arrived"),
+    ]),
+    ("scratch", ("Built from scratch", "bad"), [
+        (raftkv, "a linearizable key-value store in Go"),
+        (nanolob, "a C++20 matching engine"),
+        (tinyserve, "an LLM inference server"),
+        (execlab, "a trade execution research lab"),
+        (pitwall, "a Formula 1 strategy optimizer"),
+    ]),
 ]
 START, END = "<!-- projects:start -->", "<!-- projects:end -->"
 
 
 def grid():
-    cards = [f'<a href="https://github.com/Hellblazer704/{slug(draw)}">'
-             f'{image(slug(draw), f"{slug(draw)}: {about}", 276)}</a>' for draw, about in PROJECTS]
-    return "\n".join([START, *cards, END])
+    lines = [START]
+    for name, (label, _), group in GROUPS:
+        lines += [f'<h2>{image(f"heading-{name}", label, "100%")}</h2>', ""]
+        lines += [f'<a href="https://github.com/Hellblazer704/{slug(draw)}">'
+                  f'{image(slug(draw), f"{slug(draw)}: {about}", 276)}</a>' for draw, about in group]
+        lines.append("")
+    return "\n".join([*lines, END])
 
 
 def main():
     ASSETS.mkdir(exist_ok=True)
     write_buttons()
-    for draw in (hero, *(draw for draw, _ in PROJECTS)):
+    for draw in (hero, *(draw for _, _, group in GROUPS for draw, _ in group)):
         (ASSETS / f"{slug(draw)}.svg").write_text(draw(T))
-    for name, label, colour in HEADINGS:
+    for name, label, colour in [*HEADINGS, *((name, *title) for name, title, _ in GROUPS)]:
         (ASSETS / f"heading-{name}.svg").write_text(heading(label, colour))
     readme = ROOT / "README.md"
     page, count = re.subn(re.escape(START) + ".*?" + re.escape(END), lambda _: grid(), readme.read_text(), flags=re.S)

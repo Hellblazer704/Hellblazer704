@@ -32,22 +32,32 @@ The full-size version is [raftkv](https://github.com/Hellblazer704/raftkv), whic
 
 </details>
 
-<h2><img src="assets/heading-projects.svg" alt="Projects" width="100%"></h2>
-
 <!-- projects:start -->
-<a href="https://github.com/Hellblazer704/batchleak"><img src="assets/batchleak.svg" alt="batchleak: finds the PyTorch line that makes a model&#x27;s answer depend on its padding or batch" width="276"></a>
+<h2><img src="assets/heading-systems.svg" alt="Backend and performance" width="100%"></h2>
+
 <a href="https://github.com/Hellblazer704/lock-whatif"><img src="assets/lock-whatif.svg" alt="lock-whatif: predicts how much faster a Linux program gets if one lock is fixed" width="276"></a>
 <a href="https://github.com/Hellblazer704/fasterif"><img src="assets/fasterif.svg" alt="fasterif: predicts latency if one service were faster, from OpenTelemetry or Jaeger traces" width="276"></a>
-<a href="https://github.com/Hellblazer704/need-vector-index"><img src="assets/need-vector-index.svg" alt="need-vector-index: tells you whether your embeddings need a vector index at all" width="276"></a>
+<a href="https://github.com/Hellblazer704/stale-reads"><img src="assets/stale-reads.svg" alt="stale-reads: predicts how many PostgreSQL reads could move to a replica and how many would be stale" width="276"></a>
 <a href="https://github.com/Hellblazer704/pool-rightsize"><img src="assets/pool-rightsize.svg" alt="pool-rightsize: predicts how many database connections a Java app needs" width="276"></a>
 <a href="https://github.com/Hellblazer704/redis-rightsize"><img src="assets/redis-rightsize.svg" alt="redis-rightsize: predicts a Redis cache&#x27;s hit rate at every memory size" width="276"></a>
+<a href="https://github.com/Hellblazer704/gogc-whatif"><img src="assets/gogc-whatif.svg" alt="gogc-whatif: predicts a Go program&#x27;s memory and GC CPU at other GOGC and GOMEMLIMIT settings" width="276"></a>
 <a href="https://github.com/Hellblazer704/crash-dedupe"><img src="assets/crash-dedupe.svg" alt="crash-dedupe: groups stack traces into distinct bugs" width="276"></a>
+
+<h2><img src="assets/heading-ml.svg" alt="Machine learning and data" width="100%"></h2>
+
+<a href="https://github.com/Hellblazer704/batchleak"><img src="assets/batchleak.svg" alt="batchleak: finds the PyTorch line that makes a model&#x27;s answer depend on its padding or batch" width="276"></a>
+<a href="https://github.com/Hellblazer704/need-vector-index"><img src="assets/need-vector-index.svg" alt="need-vector-index: tells you whether your embeddings need a vector index at all" width="276"></a>
 <a href="https://github.com/Hellblazer704/label-more"><img src="assets/label-more.svg" alt="label-more: tells you whether more labelled data would help your model, with odds" width="276"></a>
+<a href="https://github.com/Hellblazer704/late-labels"><img src="assets/late-labels.svg" alt="late-labels: estimates recent rates, precision and recall before all the labels have arrived" width="276"></a>
+
+<h2><img src="assets/heading-scratch.svg" alt="Built from scratch" width="100%"></h2>
+
 <a href="https://github.com/Hellblazer704/raftkv"><img src="assets/raftkv.svg" alt="raftkv: a linearizable key-value store in Go" width="276"></a>
 <a href="https://github.com/Hellblazer704/nanolob"><img src="assets/nanolob.svg" alt="nanolob: a C++20 matching engine" width="276"></a>
 <a href="https://github.com/Hellblazer704/tinyserve"><img src="assets/tinyserve.svg" alt="tinyserve: an LLM inference server" width="276"></a>
 <a href="https://github.com/Hellblazer704/execlab"><img src="assets/execlab.svg" alt="execlab: a trade execution research lab" width="276"></a>
 <a href="https://github.com/Hellblazer704/pitwall"><img src="assets/pitwall.svg" alt="pitwall: a Formula 1 strategy optimizer" width="276"></a>
+
 <!-- projects:end -->
 
 <h2><img src="assets/heading-bugs.svg" alt="Bugs worth reading about" width="100%"></h2>
