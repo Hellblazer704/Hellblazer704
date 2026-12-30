@@ -267,17 +267,29 @@ def gogc_whatif(t):
                 GROW + ".g{animation:g 1.4s ease-out}")
 
 
-def late_labels(t):
-    # The README's opening example: Criteo ads, the newest day as seen on day 30.
-    rows = [("shown so far", 3.9, "3.9%", "bad"), ("estimate", 8.5, "8.5%", "lead"), ("in the end", 8.6, "8.6%", "live")]
-    art = []
+def three_bars(t, rows, captions):
+    """Three bars with their labels on the left: (label, value, shown as, colour)."""
+    art, longest = [], max(value for _, value, _, _ in rows)
     for i, (label, value, shown, colour) in enumerate(rows):
-        y, w = 108 + i * 30, 180 * value / 8.6
+        y, w = 108 + i * 30, 180 * value / longest
         art += [text(24, y + 15, label, t["text"], 14), rect(134, y, w, 20, t[colour], extra=f'class="g g{i}"'),
                 text(144 + w, y + 16, shown, t["text"], 16, weight=700)]
-    art += [text(24, 210, "ad conversion rate; tested on ads, city", t["dim"], 13),
-            text(24, 226, "requests and loans, not on fraud data", t["dim"], 13)]
+    return art + [text(24, 210 + i * 16, caption, t["dim"], 13) for i, caption in enumerate(captions)]
+
+
+def late_labels(t):
+    # The README's opening example: Criteo ads, the newest day as seen on day 30.
+    art = three_bars(t, [("shown so far", 3.9, "3.9%", "bad"), ("estimate", 8.5, "8.5%", "lead"), ("in the end", 8.6, "8.6%", "live")],
+                     ["ad conversion rate; tested on ads, city", "requests and loans, not on fraud data"])
     return card(t, "late-labels", "Python", ["What recent rates, precision and recall", "become once the late labels arrive"], art,
+                GROW + ".g{animation:g 1.4s ease-out}")
+
+
+def ratelimit_backtest(t):
+    # docs/findings.md, "Slow responses": the limit where the combined log did worst.
+    art = three_bars(t, [("real nginx", 43.2, "43.2%", "live"), ("log with ms", 43.2, "43.2%", "lead"), ("plain log", 39.7, "39.7%", "bad")],
+                     ["requests blocked, worst of 3 limits tried;", "ms log also needs request durations"])
+    return card(t, "ratelimit-backtest", "TS", ["Replays your access logs to show which", "real users a rate limit would block"], art,
                 GROW + ".g{animation:g 1.4s ease-out}")
 
 
@@ -329,6 +341,7 @@ GROUPS = [
         (pool_rightsize, "predicts how many database connections a Java app needs"),
         (redis_rightsize, "predicts a Redis cache's hit rate at every memory size"),
         (gogc_whatif, "predicts a Go program's memory and GC CPU at other GOGC and GOMEMLIMIT settings"),
+        (ratelimit_backtest, "replays access logs to show which real users a rate limit would block"),
         (crash_dedupe, "groups stack traces into distinct bugs"),
     ]),
     ("ml", ("Machine learning and data", "live"), [

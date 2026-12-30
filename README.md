@@ -41,6 +41,7 @@ The full-size version is [raftkv](https://github.com/Hellblazer704/raftkv), whic
 <a href="https://github.com/Hellblazer704/pool-rightsize"><img src="assets/pool-rightsize.svg" alt="pool-rightsize: predicts how many database connections a Java app needs" width="276"></a>
 <a href="https://github.com/Hellblazer704/redis-rightsize"><img src="assets/redis-rightsize.svg" alt="redis-rightsize: predicts a Redis cache&#x27;s hit rate at every memory size" width="276"></a>
 <a href="https://github.com/Hellblazer704/gogc-whatif"><img src="assets/gogc-whatif.svg" alt="gogc-whatif: predicts a Go program&#x27;s memory and GC CPU at other GOGC and GOMEMLIMIT settings" width="276"></a>
+<a href="https://github.com/Hellblazer704/ratelimit-backtest"><img src="assets/ratelimit-backtest.svg" alt="ratelimit-backtest: replays access logs to show which real users a rate limit would block" width="276"></a>
 <a href="https://github.com/Hellblazer704/crash-dedupe"><img src="assets/crash-dedupe.svg" alt="crash-dedupe: groups stack traces into distinct bugs" width="276"></a>
 
 <h2><img src="assets/heading-ml.svg" alt="Machine learning and data" width="100%"></h2>
